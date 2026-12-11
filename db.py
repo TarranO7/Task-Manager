@@ -1,66 +1,138 @@
 import sqlite3
+from contextlib import closing
 
-connection = sqlite3.connect("task_manager.db")
-cur = connection.cursor()
+#sqlite setup
+def get_connection():
+    return sqlite3.connect("task_manager.db")
 
-#cur.execute("""DROP TABLE Tasks;""")
-def init_tasks() -> None: #create table called Tasks
-    command = """CREATE TABLE IF NOT EXISTS Tasks(
-        task_id INTEGER PRIMARY KEY AUTOINCREMENT,
-        task_name VARCHAR CHECK(length(task_name) <= 25),
-        task_description VARCHAR CHECK(length(task_description) <= 250),
-        date_created DATETIME DEFAULT CURRENT_TIMESTAMP,
-        active INTEGER NOT NULL DEFAULT 1
-    );"""
-    cur.execute(command)
-    connection.commit()
+
+
+def init_tasks() -> None:
+    """Creates Tasks Table"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+
+        command = """CREATE TABLE IF NOT EXISTS Tasks(
+            task_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            task_name VARCHAR CHECK(length(task_name) <= 50),
+            task_description VARCHAR CHECK(length(task_description) <= 1000),
+            date_created DATETIME DEFAULT CURRENT_DATE,
+            active INTEGER NOT NULL DEFAULT 1
+        );"""
+        cur.execute(command)
+        connection.commit()
 
 def init_task_history() -> None:
-    command = """CREATE TABLE IF NOT EXISTSTaskHistory (
-        history_id INTEGER PRIMARY KEY AUTOINCREMENT,
-        task_id INTEGER,
-        action VARCHAR,
-        date_changed DATETIME DEFAULT CURRENT_DATE)
-        """
-    cur.execute(command)
-    connection.commit()
+    """Creates TaskHistory Table"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+
+        command = """CREATE TABLE IF NOT EXISTS TaskHistory (
+            history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            task_id INTEGER,
+            action VARCHAR,
+            date_changed DATETIME DEFAULT CURRENT_DATE)
+            """
+        cur.execute(command)
+        connection.commit()
 
 def init_db():
+    """initiates both tables in the task_manager database"""
     init_tasks()
     init_task_history()
 
+def reset_db():
+    """clears all the tables in the task_manager database"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        cur.execute("DROP TABLE IF EXISTS TaskHistory;")
+        cur.execute("DROP TABLE IF EXISTS Tasks;")
+        init_db()
+        connection.commit()
 
 def add_task(name : str, description : str) -> None:
-    name = name[:25]
-    description = description[:250]
-    cur.execute("""
-    INSERT INTO Tasks (task_name, task_description)
-    VALUES (?,?); """, (name, description))
-    connection.commit()
+    """takes task name and description as parameters and creates a record using that in Tables, it also will create a record in
+    TaskHistory using the newly created task_id from the Task table"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        name = name[:50]
+        description = description[:1000]
+        command = """
+        INSERT INTO Tasks (task_name, task_description)
+        VALUES (?,?); 
+        """
+        cur.execute(command, (name, description))
+
+        command = """  
+        INSERT INTO TaskHistory (task_id, action)
+        VALUES (?, 'created')
+        """
+        cur.execute(command, (cur.lastrowid,))
+
+        connection.commit()
 
 def delete_task(id : int) -> bool:
-    #SET TASK IN Tasks ACTIVE FIELD = 0 (NOT ACTIVE TASK)
-    command = ("""
-    UPDATE Tasks SET active = 0 WHERE task_id = (?) AND active = 1;
-      """)
-    cur.execute(command,(id,))
-    if cur.rowcount == 0:
-        return False
-    
-    #ADD TO TaskHistory TABLE
-    command = ("""
-    INSERT INTO TaskHistory (task_id, action)
-    VALUES (?, 'deleted');
-    """)
-    cur.execute(command, (id,))
-    
-    connection.commit()
-    return True
+    """Sets a task to 0 (false) in the active column of Tasks table and says it is deleted in the action column of TaskHistory"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        #SET TASK IN Tasks ACTIVE FIELD = 0 (NOT ACTIVE TASK)
+        command = ("""
+        UPDATE Tasks SET active = 0 WHERE task_id = (?) AND active = 1;
+          """)
+        cur.execute(command,(id,))
+        if cur.rowcount == 0: #Nothing has changed
+            return False
+        
+        #ADD TO TaskHistory TABLE
+        command = ("""
+        INSERT INTO TaskHistory (task_id, action)
+        VALUES (?, 'deleted');
+        """)
+        cur.execute(command, (id,))
+        
+        connection.commit()
+        return True
+
+def get_active_tasks() -> list:
+    """returns a list of all the tasks in the Tasks table that have an active value of 1"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        command = """
+        SELECT task_id, task_name, task_description, date_created 
+        FROM Tasks 
+        WHERE active = 1;
+        """
+        cur.execute(command)
+        return cur.fetchall()
+
+def get_task_history() -> list:
+    """Returns a list of all the records inside of the TaskHistory table in descending order of history_id"""
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        command = """
+        SELECT TaskHistory.history_id, Tasks.task_id, Tasks.task_name, TaskHistory.action, TaskHistory.date_changed 
+        FROM TaskHistory
+        JOIN Tasks ON Tasks.task_id = TaskHistory.task_id
+        ORDER BY TaskHistory.history_id DESC;
+        """
+        cur.execute(command)
+        return cur.fetchall()
+
 
 
 
 if __name__ == "__main__":
-    cur.execute("DROP TABLE *")
-    init_db()
-    cur.execute("""SELECT * FROM Tasks;""")
-    print(cur.fetchall())
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        reset_db()
+        add_task("Finish the Task Manager project", "Need to add all the actions the user may want to do as well as connecting it to a website with flask")
+        cur.execute("""SELECT * FROM Tasks;""")
+        print(cur.fetchall())
+        cur.execute("""SELECT * FROM TaskHistory;""")
+        print(cur.fetchall())
+        delete_task(1)
+        print("after deleting")
+        cur.execute("""SELECT * FROM Tasks;""")
+        print(cur.fetchall())
+        cur.execute("""SELECT * FROM TaskHistory;""")
+        print(cur.fetchall())
