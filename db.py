@@ -6,7 +6,6 @@ def get_connection():
     return sqlite3.connect("task_manager.db")
 
 
-
 def init_tasks() -> None:
     """Creates Tasks Table"""
     with closing(get_connection()) as connection:
@@ -50,9 +49,13 @@ def reset_db():
         init_db()
         connection.commit()
 
-def add_task(name : str, description : str) -> None:
+def add_task(name : str, description : str) -> bool:
     """takes task name and description as parameters and creates a record using that in Tables, it also will create a record in
     TaskHistory using the newly created task_id from the Task table"""
+    description = description[:1000]
+    name = name[:50]
+    if not description.strip() or not name.strip(): #prevent any empty inputs
+            return False
     with closing(get_connection()) as connection:
         cur = connection.cursor()
         name = name[:50]
@@ -70,6 +73,28 @@ def add_task(name : str, description : str) -> None:
         cur.execute(command, (cur.lastrowid,))
 
         connection.commit()
+        return True
+
+def complete_task(id : int) -> bool:
+    """Changes the active value of a task from 1 (active) to 0 (not active) and adds it to TaskHistory with the action "completed" """
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        command = """UPDATE Tasks 
+        SET active = 0 
+        WHERE task_id = ? AND active = 1
+        """
+        cur.execute(command, (id,))
+        if cur.rowcount == 0: #nothing changed
+            return False
+        command = """
+        INSERT INTO TaskHistory (task_id, action)
+        VALUES (?, 'completed')
+        """
+        cur.execute(command, (id,))
+        connection.commit()
+        return True
+
+
 
 def delete_task(id : int) -> bool:
     """Sets a task to 0 (false) in the active column of Tasks table and says it is deleted in the action column of TaskHistory"""
@@ -93,6 +118,54 @@ def delete_task(id : int) -> bool:
         connection.commit()
         return True
 
+def edit_task_name(id : int, name : str) -> bool:
+    """Edits the name of a task in Tasks and adds it to TaskHistory"""
+    name = name[:50]
+    if not name.strip(): #prevent empty name
+            return False
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+
+        command = """
+        UPDATE TASKS
+        SET task_name = ?
+        WHERE task_id = ? AND task_name != ? AND active = 1
+        """
+        cur.execute(command, (name, id, name))
+        if cur.rowcount == 0: #nothing changed
+            return False
+        command = """
+        INSERT INTO TaskHistory (task_id, action)
+        VALUES (?, 'name updated')
+        """
+        cur.execute(command, (id,))
+        connection.commit()
+        return True
+
+def edit_task_description(id : int ,description : str) -> bool:
+    """Edits the description of a task in Tasks and adds it to TaskHistory"""
+    description = description[:1000]
+    if not description.strip(): #prevent empty description
+        return False
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        command = """
+        UPDATE Tasks
+        SET task_description = ?
+        WHERE task_id = ? AND active = 1 AND task_description != ?
+        """
+        cur.execute(command, (description, id, description))
+
+        if cur.rowcount == 0:
+            return False
+        command = """
+        INSERT INTO TaskHistory (task_id, action)
+        VALUES (?,'description updated')
+        """
+        cur.execute(command, (id,))
+        connection.commit()
+        return True
+ 
 def get_active_tasks() -> list:
     """returns a list of all the tasks in the Tasks table that have an active value of 1"""
     with closing(get_connection()) as connection:
