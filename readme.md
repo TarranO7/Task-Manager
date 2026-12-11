@@ -6,13 +6,13 @@ A task manager built in Python with SQLite, planned to become the backend of a F
 
 Early development. Currently working:
 
-- SQLite database setup (`Tasks` table)
+- SQLite database setup (`Tasks` and `TaskHistory` tables)
 - Adding tasks (name up to 25 characters, description up to 250)
+- Soft-deleting tasks (marked inactive, with a history entry)
 
 ## Planned
 
-- Listing, editing, completing and deleting tasks
-- A `task_history` table recording changes to tasks
+- Listing, editing and completing tasks
 - Command loop for terminal use
 - Flask web interface
 
