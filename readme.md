@@ -1,20 +1,22 @@
 # Task Manager
 
-A task manager built in Python with SQLite, planned to become the backend of a Flask website.
+A task manager built in Python with SQLite, being turned into a Flask web app.
 
 ## Status
 
-Early development. Currently working:
+Early development. The database layer (`db.py`) is working:
 
-- SQLite database setup (`Tasks` and `TaskHistory` tables)
-- Adding tasks (name up to 25 characters, description up to 250)
-- Soft-deleting tasks (marked inactive, with a history entry)
+- `Tasks` and `TaskHistory` tables, created automatically on first run
+- Add tasks (name up to 50 characters, description up to 1000)
+- Edit a task's name or description
+- Complete or delete tasks (soft delete: tasks are marked inactive, not removed)
+- Every change is logged in `TaskHistory`
+- Fetch active tasks and the full history
 
 ## Planned
 
-- Listing, editing and completing tasks
-- Command loop for terminal use
-- Flask web interface
+- Flask web interface (list, add, edit, complete, delete)
+- History page
 
 ## Requirements
 
@@ -27,4 +29,6 @@ Early development. Currently working:
 python db.py
 ```
 
-The database file (`task_manager.db`) is created on first run.
+This runs a short test: it creates a task, deletes it, and prints both tables. It resets the database each time, so don't run it on data you want to keep.
+
+The database file (`task_manager.db`) is created on first run and is not tracked by git.
