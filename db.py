@@ -216,7 +216,6 @@ if __name__ == "__main__":
         reset_db()
         print(get_completed_tasks())
         add_task("db.py", "blablabla")
-        connection.execute("INSERT INTO TaskHistory (task_id, action) VALUES (999, 'test')")
         add_task("make tables", "blabla2nd")
         complete_task(1)
         complete_task(2)

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Task Manager</title>
+</head>
+
+<body>
+    <header>
+        <h1> Active Tasks</h1>
+    </header>
+    <nav>
+        <a href="/history">History</a>
+        <br>
+        <a href="/completed">Completed Tasks</a>
+    </nav>
+    <main>
+        <table>
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Description</th>
+                    <th>Date Created</th>
+                </tr>
+            </thead>
+            <tbody id="task-rows"></tbody>
+        </table>
+        <br><br>
+
+        <form id="add_form">
+            <div>
+                <label for="taskname">Task Name</label>
+                <input type="text" id="taskname" name="taskname" placeholder="Name of task(max 50 characters)"
+                    maxlength="50" minlength="3" required>
+            </div>
+            <br>
+            <div>
+                <label for="taskdescription">Task Description</label>
+                <textarea name="taskdescription" id="taskdescription" placeholder="Description of task" maxlength="50"
+                    minlength="3" required></textarea>
+            </div>
+            <br>
+            <div>
+                <button type="submit">Add</button>
+            </div>
+        </form>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
