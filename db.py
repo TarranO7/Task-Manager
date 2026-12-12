@@ -3,7 +3,9 @@ from contextlib import closing
 
 #sqlite setup
 def get_connection():
-    return sqlite3.connect("task_manager.db")
+    connection = sqlite3.connect("task_manager.db")
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
 
 
 def init_tasks() -> None:
@@ -29,9 +31,10 @@ def init_task_history() -> None:
 
         command = """CREATE TABLE IF NOT EXISTS TaskHistory (
             history_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            task_id INTEGER,
+            task_id INTEGER NOT NULL,
             action VARCHAR,
-            date_changed DATETIME DEFAULT CURRENT_DATE)
+            date_changed DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (task_id) REFERENCES Tasks(task_id))
             """
         cur.execute(command)
         connection.commit()
@@ -213,6 +216,7 @@ if __name__ == "__main__":
         reset_db()
         print(get_completed_tasks())
         add_task("db.py", "blablabla")
+        connection.execute("INSERT INTO TaskHistory (task_id, action) VALUES (999, 'test')")
         add_task("make tables", "blabla2nd")
         complete_task(1)
         complete_task(2)
