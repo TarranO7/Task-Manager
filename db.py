@@ -16,7 +16,8 @@ def init_tasks() -> None:
             task_name VARCHAR CHECK(length(task_name) <= 50),
             task_description VARCHAR CHECK(length(task_description) <= 1000),
             date_created DATETIME DEFAULT CURRENT_DATE,
-            active INTEGER NOT NULL DEFAULT 1
+            active INTEGER NOT NULL DEFAULT 1,
+            completed INTEGER NOT NULL DEFAULT 0
         );"""
         cur.execute(command)
         connection.commit()
@@ -58,8 +59,6 @@ def add_task(name : str, description : str) -> bool:
             return False
     with closing(get_connection()) as connection:
         cur = connection.cursor()
-        name = name[:50]
-        description = description[:1000]
         command = """
         INSERT INTO Tasks (task_name, task_description)
         VALUES (?,?); 
@@ -76,11 +75,11 @@ def add_task(name : str, description : str) -> bool:
         return True
 
 def complete_task(id : int) -> bool:
-    """Changes the active value of a task from 1 (active) to 0 (not active) and adds it to TaskHistory with the action "completed" """
+    """Changes the active value of a task from 1 (active) to 0 (not active), changes the completed column from 0 (not completed) to 1 (completed) and adds it to TaskHistory with the action "completed" """
     with closing(get_connection()) as connection:
         cur = connection.cursor()
         command = """UPDATE Tasks 
-        SET active = 0 
+        SET active = 0, completed = 1
         WHERE task_id = ? AND active = 1
         """
         cur.execute(command, (id,))
@@ -191,21 +190,30 @@ def get_task_history() -> list:
         cur.execute(command)
         return cur.fetchall()
 
-
+def get_completed_tasks() -> list:
+    """
+    Returns a list of all the tasks that have been marked as completed in descending order of when they were completed
+    """
+    with closing(get_connection()) as connection:
+        cur = connection.cursor()
+        command = """
+        SELECT Tasks.task_id, Tasks.task_name, Tasks.task_description, Tasks.date_created, TaskHistory.date_changed
+        FROM Tasks 
+        JOIN TaskHistory ON Tasks.task_id = TaskHistory.task_id
+        WHERE Tasks.completed = 1 AND TaskHistory.action = 'completed'
+        ORDER BY TaskHistory.history_id DESC; 
+        """
+        cur.execute(command)
+        return cur.fetchall()
 
 
 if __name__ == "__main__":
     with closing(get_connection()) as connection:
         cur = connection.cursor()
         reset_db()
-        add_task("Finish the Task Manager project", "Need to add all the actions the user may want to do as well as connecting it to a website with flask")
-        cur.execute("""SELECT * FROM Tasks;""")
-        print(cur.fetchall())
-        cur.execute("""SELECT * FROM TaskHistory;""")
-        print(cur.fetchall())
-        delete_task(1)
-        print("after deleting")
-        cur.execute("""SELECT * FROM Tasks;""")
-        print(cur.fetchall())
-        cur.execute("""SELECT * FROM TaskHistory;""")
-        print(cur.fetchall())
+        print(get_completed_tasks())
+        add_task("db.py", "blablabla")
+        add_task("make tables", "blabla2nd")
+        complete_task(1)
+        complete_task(2)
+        print(get_completed_tasks())
