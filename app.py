@@ -2,11 +2,18 @@ from flask import Flask, jsonify, render_template, request
 import db
 
 app = Flask(__name__)
-db.reset_db()
+db.init_db()
 
+#load home page
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/tasks")
+def get_tasks():
+    return jsonify(db.get_active_tasks())
+
 
 if __name__ == "__main__":
     app.run(debug=True)
