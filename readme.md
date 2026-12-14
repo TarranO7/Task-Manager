@@ -18,16 +18,23 @@ Work in progress.
 
 **Web interface: in progress**
 
-- Flask app serving the main page (`app.py`)
-- `index.html` layout with the task table and an add-task form
-- Not connected to the database yet
+- Flask app (`app.py`) serving the main page and a small JSON API
+- `index.html` with the task table and an add-task form
+- JavaScript (`fetch`) loads the active tasks into the table and adds new tasks without reloading the page
 
 ## Planned
 
-- JSON API routes for add, edit, complete and delete
-- JavaScript (`fetch`) to load and update the task table without reloading the page
+- Done, edit and delete buttons on each task
 - Completed tasks and history pages
 - Styling
+
+## API routes
+
+| Method | Route        | What it does                          |
+|--------|--------------|---------------------------------------|
+| GET    | `/`          | Serves the main page                  |
+| GET    | `/tasks`     | Returns all active tasks as JSON      |
+| POST   | `/tasks/add` | Adds a task (JSON body: name, description) |
 
 ## Database schema
 
@@ -66,11 +73,13 @@ ORDER BY TaskHistory.history_id DESC;
 
 ```
 Task-Manager/
-├── app.py          Flask app
-├── db.py           all SQL and database access
-├── static/         CSS and JavaScript
+├── app.py            Flask app and API routes
+├── db.py             all SQL and database access
+├── static/
+│   ├── script.js     fetches tasks and updates the page
+│   └── style.css     styling
 └── templates/
-    └── index.html  main page
+    └── index.html    main page
 ```
 
 `db.py` is the only file that imports `sqlite3`, so the web layer never touches SQL directly.
@@ -79,7 +88,7 @@ Task-Manager/
 
 - Python 3.10+
 - Flask (`pip install flask`)
-
+s
 ## Running
 
 ```
