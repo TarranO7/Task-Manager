@@ -2,7 +2,7 @@ const form = document.getElementById("add_form");
 const newname = document.getElementById("taskname");
 const newdescription = document.getElementById("taskdescription");
 
-const tbody = document.getElementById("task_rows")
+const tbody = document.getElementById("task_rows");
 
 async function get_active_tasks() {
     let r = await fetch("/tasks");
@@ -11,6 +11,7 @@ async function get_active_tasks() {
 }
 
 async function load_tasks(){
+    tbody.innerHTML = "";
     let tasks = await get_active_tasks();
     for (const task of tasks){
         const row = tbody.insertRow();
@@ -20,11 +21,25 @@ async function load_tasks(){
     };
 }
 
-load_tasks()
+async function add_task(name,description){  
+    const r = await fetch("/tasks/add", {method:"POST",
+        headers: {"Content-Type":"application/json"},
+        body:JSON.stringify({
+            name: name, description: description})});
+        if (r.ok){
+            form.reset();
+            load_tasks()
+        }
+}
+
+load_tasks();
+
+
 
 //submit button is pressed
 form.addEventListener("submit", (e) => {
     e.preventDefault();
     let name = newname.value;
     let description = newdescription.value;
+    add_task(name,description);
 });
