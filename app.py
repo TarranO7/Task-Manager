@@ -22,6 +22,20 @@ def add_task():
     ok = db.add_task(name, description)
     return jsonify({"success": ok}), (201 if ok else 400)
 
+@app.route("/tasks/<int:task_id>", methods=["PATCH"])
+def edit_task(task_id):
+    data = request.get_json()
+    column = data["column"]
+    value = data["value"]
+
+    if column == "name":
+        ok = db.edit_task_name(task_id, value)
+    elif column == "description":
+        ok = db.edit_task_description(task_id, value)
+    else:
+        return jsonify({"success": False}), 400
+
+    return jsonify({"success": ok}), (200 if ok else 400)
 
 if __name__ == "__main__":
     app.run(debug=True)
