@@ -21,19 +21,20 @@ Work in progress.
 - Flask app (`app.py`) serving the main page and a small JSON API
 - `index.html` with the task table and an add-task form
 - JavaScript (`fetch`) loads the active tasks into the table and adds new tasks without reloading the page
+- In progress: click a cell to edit a task's name or description
 
 ## Planned
 
-- Done, edit and delete buttons on each task
+- Done and delete buttons on each task
 - Completed tasks and history pages
 - Styling
 
 ## API routes
 
-| Method | Route        | What it does                          |
-|--------|--------------|---------------------------------------|
-| GET    | `/`          | Serves the main page                  |
-| GET    | `/tasks`     | Returns all active tasks as JSON      |
+| Method | Route        | What it does                               |
+|--------|--------------|--------------------------------------------|
+| GET    | `/`          | Serves the main page                       |
+| GET    | `/tasks`     | Returns all active tasks as JSON           |
 | POST   | `/tasks/add` | Adds a task (JSON body: name, description) |
 
 ## Database schema
@@ -87,14 +88,22 @@ Task-Manager/
 ## Requirements
 
 - Python 3.10+
-- Flask (`pip install flask`)
-s
+- Flask
+
 ## Running
+
+Set up a virtual environment and install Flask:
+
+```
+python3 -m venv venv
+source venv/bin/activate
+pip install flask
+```
+
+Start the app and open http://127.0.0.1:5000 in a browser:
 
 ```
 python app.py
 ```
 
-Then open http://127.0.0.1:5000 in a browser.
-
-The database file (`task_manager.db`) is created on first run and is not tracked by git. During development the database is reset each time the app starts.
+The database file (`task_manager.db`) is created on first run and is not tracked by git.
