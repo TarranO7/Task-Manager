@@ -2,7 +2,7 @@ from flask import Flask, jsonify, render_template, request
 import db
 
 app = Flask(__name__)
-db.reset_db()
+db.init_db()
 
 #load home page
 @app.route("/")

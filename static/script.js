@@ -8,7 +8,7 @@ async function get_active_tasks() {
     let r = await fetch("/tasks");
     let tasks = await r.json();
     return tasks;
-}
+};
 
 async function load_tasks(){
     tbody.innerHTML = "";
@@ -19,7 +19,7 @@ async function load_tasks(){
         row.insertCell().textContent = task[2];
         row.insertCell().textContent = task[3];
     };
-}
+};
 
 async function add_task(name,description){  
     const r = await fetch("/tasks/add", {method:"POST",
@@ -43,3 +43,13 @@ form.addEventListener("submit", (e) => {
     let description = newdescription.value;
     add_task(name,description);
 });
+
+const columns = ["name", "description", "date_created"];
+tbody.addEventListener("click", (e) => {
+    let cell = e.target.closest("td");
+    if (!cell) {
+        return;    
+    };
+    let column = columns[cell.cellIndex];
+    let newval = prompt(`Enter the new ${column} for ${cell.textContent}`)
+})
